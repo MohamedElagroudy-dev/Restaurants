@@ -287,7 +287,13 @@ namespace Resturants.Infrastructure.Migrations
                         .IsRequired()
                         .HasColumnType("nvarchar(max)");
 
+                    b.Property<string>("OwnerId")
+                        .IsRequired()
+                        .HasColumnType("nvarchar(450)");
+
                     b.HasKey("Id");
+
+                    b.HasIndex("OwnerId");
 
                     b.ToTable("Resturants");
                 });
@@ -354,6 +360,12 @@ namespace Resturants.Infrastructure.Migrations
 
             modelBuilder.Entity("Restaurants.Domain.Entities.Restaurant", b =>
                 {
+                    b.HasOne("Restaurants.Domain.Entities.ApplicationUser", "Owner")
+                        .WithMany("OwnedRestaurants")
+                        .HasForeignKey("OwnerId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
                     b.OwnsOne("Restaurants.Domain.Entities.Address", "Address", b1 =>
                         {
                             b1.Property<int>("RestaurantId")
@@ -377,6 +389,13 @@ namespace Resturants.Infrastructure.Migrations
                         });
 
                     b.Navigation("Address");
+
+                    b.Navigation("Owner");
+                });
+
+            modelBuilder.Entity("Restaurants.Domain.Entities.ApplicationUser", b =>
+                {
+                    b.Navigation("OwnedRestaurants");
                 });
 
             modelBuilder.Entity("Restaurants.Domain.Entities.Restaurant", b =>
