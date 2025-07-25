@@ -284,19 +284,25 @@ namespace Restaurants.Infrastructure.Migrations
 
                     SqlServerPropertyBuilderExtensions.UseIdentityColumn(b.Property<int>("Id"));
 
-                    b.Property<int?>("CategoryId")
+                    b.Property<int>("CategoryId")
                         .HasColumnType("int");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
+
+                    b.Property<string>("ImageFileName")
+                        .HasMaxLength(255)
+                        .HasColumnType("nvarchar(255)");
 
                     b.Property<int?>("KiloCalories")
                         .HasColumnType("int");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<decimal>("Price")
                         .HasColumnType("decimal(18,2)");
@@ -304,11 +310,16 @@ namespace Restaurants.Infrastructure.Migrations
                     b.Property<int>("RestaurantId")
                         .HasColumnType("int");
 
+                    b.Property<int>("RestaurantId1")
+                        .HasColumnType("int");
+
                     b.HasKey("Id");
 
                     b.HasIndex("CategoryId");
 
                     b.HasIndex("RestaurantId");
+
+                    b.HasIndex("RestaurantId1");
 
                     b.ToTable("Dishes");
                 });
@@ -414,24 +425,28 @@ namespace Restaurants.Infrastructure.Migrations
 
                     b.Property<string>("Category")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContactEmail")
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("ContactNumber")
                         .HasColumnType("nvarchar(max)");
 
                     b.Property<string>("Description")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(500)
+                        .HasColumnType("nvarchar(500)");
 
                     b.Property<bool>("HasDelivery")
                         .HasColumnType("bit");
 
                     b.Property<string>("Name")
                         .IsRequired()
-                        .HasColumnType("nvarchar(max)");
+                        .HasMaxLength(100)
+                        .HasColumnType("nvarchar(100)");
 
                     b.Property<string>("OwnerId")
                         .IsRequired()
@@ -497,15 +512,27 @@ namespace Restaurants.Infrastructure.Migrations
 
             modelBuilder.Entity("Restaurants.Domain.Entities.Dish", b =>
                 {
-                    b.HasOne("Restaurants.Domain.Entities.Category", null)
+                    b.HasOne("Restaurants.Domain.Entities.Category", "Category")
                         .WithMany("Dishes")
-                        .HasForeignKey("CategoryId");
+                        .HasForeignKey("CategoryId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
 
                     b.HasOne("Restaurants.Domain.Entities.Restaurant", null)
                         .WithMany("Dishes")
                         .HasForeignKey("RestaurantId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+
+                    b.HasOne("Restaurants.Domain.Entities.Restaurant", "Restaurant")
+                        .WithMany()
+                        .HasForeignKey("RestaurantId1")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Category");
+
+                    b.Navigation("Restaurant");
                 });
 
             modelBuilder.Entity("Restaurants.Domain.Entities.Order", b =>
@@ -522,7 +549,7 @@ namespace Restaurants.Infrastructure.Migrations
             modelBuilder.Entity("Restaurants.Domain.Entities.OrderItem", b =>
                 {
                     b.HasOne("Restaurants.Domain.Entities.Dish", "Dish")
-                        .WithMany()
+                        .WithMany("OrderItems")
                         .HasForeignKey("DishId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
@@ -547,13 +574,13 @@ namespace Restaurants.Infrastructure.Migrations
                         .IsRequired();
 
                     b.HasOne("Restaurants.Domain.Entities.Dish", "Dish")
-                        .WithMany()
+                        .WithMany("Ratings")
                         .HasForeignKey("DishId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
 
                     b.HasOne("Restaurants.Domain.Entities.Restaurant", "Restaurant")
-                        .WithMany()
+                        .WithMany("Ratings")
                         .HasForeignKey("RestaurantId");
 
                     b.Navigation("Customer");
@@ -615,6 +642,13 @@ namespace Restaurants.Infrastructure.Migrations
                     b.Navigation("Ratings");
                 });
 
+            modelBuilder.Entity("Restaurants.Domain.Entities.Dish", b =>
+                {
+                    b.Navigation("OrderItems");
+
+                    b.Navigation("Ratings");
+                });
+
             modelBuilder.Entity("Restaurants.Domain.Entities.Order", b =>
                 {
                     b.Navigation("OrderItems");
@@ -623,6 +657,8 @@ namespace Restaurants.Infrastructure.Migrations
             modelBuilder.Entity("Restaurants.Domain.Entities.Restaurant", b =>
                 {
                     b.Navigation("Dishes");
+
+                    b.Navigation("Ratings");
                 });
 #pragma warning restore 612, 618
         }
